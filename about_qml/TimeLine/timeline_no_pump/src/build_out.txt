@@ -1,0 +1,11 @@
+[cmake] C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/Users/24819/Desktop/qml/demos/15_timeline_no_pump/build
+[ 11%] Generating timeline/moc_TimelineWidget.cpp
+[ 22%] Building CXX object CMakeFiles/timeline-no-pump-demo.dir/timeline/TimelineWidget.cpp.obj
+[ 33%] Building CXX object CMakeFiles/timeline-no-pump-demo.dir/app/MainWindow.cpp.obj
+[ 44%] Building CXX object CMakeFiles/timeline-no-pump-demo.dir/timeline/moc_TimelineWidget.cpp.obj
+[ 55%] Linking CXX executable timeline-no-pump-demo.exe
+[100%] Built target timeline-no-pump-demo
+[ok] C:\Users\24819\Desktop\qml\demos\15_timeline_no_pump\build\timeline-no-pump-demo.exe
