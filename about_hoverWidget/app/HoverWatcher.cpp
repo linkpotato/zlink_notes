@@ -1,20 +1,27 @@
-﻿#include "HoverWatcher.h"
+#include "HoverWatcher.h"
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QCursor>
 
 #include <windows.h>
 
 HoverWatcher::HoverWatcher(QObject* parent) : QObject(parent) {
-    m_poll.setInterval(200);
-    connect(&m_poll, &QTimer::timeout, this, [this]() {
+    m_pollTimer.setInterval(200);
+    connect(&m_pollTimer, &QTimer::timeout, this, [this]() {
         emit cursorMoved(QCursor::pos());
     });
 }
 
 void HoverWatcher::start() {
     qApp->installNativeEventFilter(this);
-    m_poll.start();
+    m_pollTimer.start();
+}
+
+void HoverWatcher::stop() {
+    m_pollTimer.stop();
+    if (QCoreApplication::instance())
+        QCoreApplication::instance()->removeNativeEventFilter(this);
 }
 
 bool HoverWatcher::nativeEventFilter(const QByteArray& eventType, void* message, long* result) {

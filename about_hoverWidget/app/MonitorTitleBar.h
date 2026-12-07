@@ -20,7 +20,7 @@ protected:
     void paintEvent(QPaintEvent* event) override;
 
 private:
-    QString m_id;
-    QString m_name;
+    QString m_channelId;
+    QString m_channelName;
     bool m_active = false;
 };

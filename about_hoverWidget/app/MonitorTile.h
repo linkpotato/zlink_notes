@@ -13,13 +13,26 @@ class MonitorTile : public QWidget {
 public:
     explicit MonitorTile(int slot, QWidget* parent = nullptr);
 
+    // ── 对外接口：上层（MainWindow）操作一格只走这些 ──────────
+    //   setChannel()        标题栏 / 内容区一起更新
+    //   setActive()         边框高亮
+    //   setOpen()           打开/关闭这一路（视频 ↔ 空闲占位）
+    //   setHovered()        是否显示悬浮条（由外部命中判定驱动）
+    //   contentHoverRect()  命中区域（屏幕坐标）
+    //   videoHwnd()         视频窗句柄（交给 SDK / 代理）
+    //   setProxied()        代理接管状态透传
+    //   channelId()/slot()  标识
     void setChannel(const QString& id, const QString& name);
     void setActive(bool on);
     int slot() const { return m_slot; }
+    QString channelId() const { return m_channelId; }
 
     void setOpen(bool open);
     QRect contentHoverRect() const;
     void setHovered(bool on);
+
+    WId videoHwnd() const;
+    void setProxied(bool on);
 
 signals:
     void activated(int slot);
@@ -33,6 +46,7 @@ protected:
 private:
     int m_slot = 0;
     bool m_active = false;
-    MonitorTitleBar* m_title = nullptr;
-    MonitorContent* m_content = nullptr;
+    QString m_channelId;
+    MonitorTitleBar* m_titleBar = nullptr;
+    MonitorContent* m_contentArea = nullptr;
 };

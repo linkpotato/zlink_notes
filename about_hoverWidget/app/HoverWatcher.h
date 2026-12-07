@@ -20,7 +20,10 @@ class HoverWatcher : public QObject, public QAbstractNativeEventFilter {
 public:
     explicit HoverWatcher(QObject* parent = nullptr);
 
-    void start();
+    // ── 对外接口 ────────────────────────────────────────────
+    void start();   // 装全局过滤器 + 开轮询
+    void stop();    // 摘过滤器 + 停轮询（销毁前必须调用）
+    // QCoreApplication 不会自动移除已销毁的过滤器对象，不摘就是悬空指针。
 
 signals:
     void cursorMoved(const QPoint& globalPos);
@@ -29,5 +32,5 @@ protected:
     bool nativeEventFilter(const QByteArray& eventType, void* message, long* result) override;
 
 private:
-    QTimer m_poll;
+    QTimer m_pollTimer;
 };

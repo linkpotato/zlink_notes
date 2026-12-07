@@ -32,25 +32,29 @@ endif()
 
 find_package(Qt5 5.9 REQUIRED COMPONENTS Core Gui Widgets)
 
+# ── 分层：app/ = 产品代码，test/ = 测试/模拟实现 ────────────────────────
 set(APP_SOURCES
     main.cpp
-    MainWindow.cpp
-    MonitorTile.cpp
-    MonitorTitleBar.cpp
-    MonitorContent.cpp
-    VideoWindow.cpp
-    HoverBar.cpp
-    HoverWatcher.cpp
+    app/MainWindow.cpp
+    app/MonitorTile.cpp
+    app/MonitorTitleBar.cpp
+    app/MonitorContent.cpp
+    app/VideoWindow.cpp
+    app/HoverBar.cpp
+    app/HoverWatcher.cpp
+    test/SdkProxyMock.cpp
 )
 
 set(APP_HEADERS
-    MainWindow.h
-    MonitorTile.h
-    MonitorTitleBar.h
-    MonitorContent.h
-    VideoWindow.h
-    HoverBar.h
-    HoverWatcher.h
+    app/MainWindow.h
+    app/MonitorTile.h
+    app/MonitorTitleBar.h
+    app/MonitorContent.h
+    app/VideoWindow.h
+    app/HoverBar.h
+    app/HoverWatcher.h
+    app/SdkPlayer.h
+    test/SdkProxyMock.h
 )
 
 qt5_wrap_cpp(APP_MOC ${APP_HEADERS})
@@ -63,6 +67,8 @@ add_executable(layout-container-demo WIN32
 
 target_include_directories(layout-container-demo PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/app
+    ${CMAKE_CURRENT_SOURCE_DIR}/test
 )
 
 target_link_libraries(layout-container-demo PRIVATE

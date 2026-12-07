@@ -21,6 +21,10 @@ public:
     void setOpen(bool open);
     bool isOpen() const { return m_open; }
 
+    // 把视频窗的 HWND 交给代理（SDK）
+    WId videoHwnd() const;
+    void setProxied(bool on);
+
     // 命中区域（屏幕坐标）：整块内容区；悬浮条也在里面，所以不用做并集
     QRect hoverRectGlobal() const;
 
@@ -41,9 +45,9 @@ private:
     QRect barRect() const;
     void showBar(bool on);
 
-    VideoWindow* m_video = nullptr;
-    QLabel* m_empty = nullptr;
-    HoverBar* m_bar = nullptr;
+    VideoWindow* m_videoHost = nullptr;
+    QLabel* m_emptyHint = nullptr;
+    HoverBar* m_hoverBar = nullptr;
     QTimer* m_showTimer = nullptr;
     QTimer* m_hideTimer = nullptr;
 

@@ -13,23 +13,25 @@ const int kBarMargin = 8;
 }
 
 MonitorContent::MonitorContent(QWidget* parent) : QWidget(parent) {
+    // 背景和 16:9 外框都在 paintEvent 里画，不需要 Qt 再擦一遍
+    setAttribute(Qt::WA_OpaquePaintEvent);
     // 视频区：原生子窗口，铺满内容区
-    m_video = new VideoWindow(this);
+    m_videoHost = new VideoWindow(this);
 
     // 空闲占位：关闭这一路之后显示
-    m_empty = new QLabel(this);
-    m_empty->setAlignment(Qt::AlignCenter);
-    m_empty->setText(QStringLiteral("空闲 · 点「打开」恢复这一路"));
-    m_empty->setStyleSheet(QStringLiteral(
+    m_emptyHint = new QLabel(this);
+    m_emptyHint->setAlignment(Qt::AlignCenter);
+    m_emptyHint->setText(QStringLiteral("空闲 · 点「打开」恢复这一路"));
+    m_emptyHint->setStyleSheet(QStringLiteral(
         "QLabel { color:#4a5b6c; background:#05090d;"
         "         border:1px dashed #2f4a63; }"));
-    m_empty->hide();
+    m_emptyHint->hide();
 
     // 悬浮按钮条：原生子窗口，浮在视频上面
-    m_bar = new HoverBar(this);
-    m_bar->hide();
-    connect(m_bar, &HoverBar::closeClicked, this, &MonitorContent::closeRequested);
-    connect(m_bar, &HoverBar::openClicked, this, &MonitorContent::openRequested);
+    m_hoverBar = new HoverBar(this);
+    m_hoverBar->hide();
+    connect(m_hoverBar, &HoverBar::closeClicked, this, &MonitorContent::closeRequested);
+    connect(m_hoverBar, &HoverBar::openClicked, this, &MonitorContent::openRequested);
 
     m_showTimer = new QTimer(this);
     m_showTimer->setSingleShot(true);
@@ -45,20 +47,28 @@ MonitorContent::MonitorContent(QWidget* parent) : QWidget(parent) {
 }
 
 void MonitorContent::setChannel(const QString& id, const QString& name) {
-    m_video->setChannel(id, name);
-    m_empty->setText(QStringLiteral("空闲 · %1 已关闭，点「打开」恢复").arg(id));
+    m_videoHost->setChannel(id, name);
+    m_emptyHint->setText(QStringLiteral("空闲 · %1 已关闭，点「打开」恢复").arg(id));
+}
+
+WId MonitorContent::videoHwnd() const {
+    return m_videoHost->hwnd();   // 已经是 WA_NativeWindow，返回的就是真 HWND
+}
+
+void MonitorContent::setProxied(bool on) {
+    m_videoHost->setProxied(on);
 }
 
 void MonitorContent::setOpen(bool open) {
     m_open = open;
-    m_video->setVisible(open);
-    m_empty->setVisible(!open);
-    m_bar->setOpenMode(open);
+    m_videoHost->setVisible(open);
+    m_emptyHint->setVisible(!open);
+    m_hoverBar->setOpenMode(open);
     layoutChildren();
 
-    if (m_bar->isVisible()) {
-        m_bar->setGeometry(barRect());
-        m_bar->raise();
+    if (m_hoverBar->isVisible()) {
+        m_hoverBar->setGeometry(barRect());
+        m_hoverBar->raise();
     }
 }
 
@@ -73,7 +83,7 @@ void MonitorContent::setHovered(bool on) {
     m_hovered = on;
     if (on) {
         m_hideTimer->stop();
-        if (!m_bar->isVisible())
+        if (!m_hoverBar->isVisible())
             m_showTimer->start();
     } else {
         m_showTimer->stop();
@@ -114,12 +124,12 @@ QRect MonitorContent::videoRect() const {
 
 void MonitorContent::layoutChildren() {
     const QRect vr = videoRect();
-    m_video->setGeometry(vr);
-    m_empty->setGeometry(vr.adjusted(8, 8, -8, -8));
+    m_videoHost->setGeometry(vr); // 一次性设置「位置 + 大小」，坐标相对于父控件的客户区，不是屏幕。
+    m_emptyHint->setGeometry(vr.adjusted(8, 8, -8, -8));
 
-    if (m_bar->isVisible()) {
-        m_bar->setGeometry(barRect());
-        m_bar->raise();
+    if (m_hoverBar->isVisible()) {
+        m_hoverBar->setGeometry(barRect());
+        m_hoverBar->raise();
     }
 }
 
@@ -137,11 +147,11 @@ void MonitorContent::paintEvent(QPaintEvent*) {
 
 void MonitorContent::showBar(bool on) {
     if (on) {
-        m_bar->setOpenMode(m_open);
-        m_bar->setGeometry(barRect());
-        m_bar->show();
-        m_bar->raise();
+        m_hoverBar->setOpenMode(m_open);
+        m_hoverBar->setGeometry(barRect());
+        m_hoverBar->show();
+        m_hoverBar->raise();
     } else {
-        m_bar->hide();
+        m_hoverBar->hide();
     }
 }

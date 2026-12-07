@@ -25,6 +25,9 @@ protected:
     void paintEvent(QPaintEvent* event) override;
 
 private:
-    QPushButton* m_close = nullptr;
-    QPushButton* m_open = nullptr;
+    QPushButton* m_closeButton = nullptr;
+    QPushButton* m_openButton = nullptr;
+    // 注意：初始值必须是 false —— 构造函数里的 setOpenMode(true) 带幂等守卫，
+    // 初始值若也是 true 会直接 early-return，「打开」按钮就不会被隐藏（两按钮共存）。
+    bool m_openMode = false;
 };
