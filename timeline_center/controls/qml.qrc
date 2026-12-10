@@ -1,0 +1,16 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/PlayerBar.qml</file>
+        <file>qml/CtrlButton.qml</file>
+        <file>qml/icons/playback-start.svg</file>
+        <file>qml/icons/playback-end.svg</file>
+        <file>qml/icons/live-start.svg</file>
+        <file>qml/icons/live-end.svg</file>
+        <file>qml/icons/frame-back.svg</file>
+        <file>qml/icons/frame-forward.svg</file>
+        <file>qml/icons/seek-back-10s.svg</file>
+        <file>qml/icons/seek-forward-10s.svg</file>
+        <file>qml/icons/zoom-out.svg</file>
+        <file>qml/icons/zoom-in.svg</file>
+    </qresource>
+</RCC>
